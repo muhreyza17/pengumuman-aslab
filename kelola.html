@@ -1,0 +1,74 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelola Pengumuman</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div><h1>Kelola pengumuman</h1>File Excel hanya dibaca di perangkat ini, tidak diunggah.</div></header>
+<main class="lebar">
+<label>File Excel pendaftar<input type="file" id="file" accept=".xlsx"></label>
+<label>Jadwal wawancara<input id="jadwal" placeholder="Tanggal wawancara"></label>
+<label>Link grup WhatsApp<input id="grup" placeholder="https://..."></label>
+<label><input type="checkbox" id="buka"> Buka pengumuman untuk peserta</label>
+<button id="excel" disabled>Simpan Excel</button><button id="json" disabled>Buat data.json</button>
+<p id="info" aria-live="polite"></p>
+<label>Cari nama atau NRP<input id="cari"></label>
+<div class="tabel"><table><thead><tr><th>NRP</th><th>Nama</th><th>Status</th><th>Kode wawancara</th></tr></thead><tbody id="isi"></tbody></table></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="kripto.js"></script><script>
+const $ = id => document.getElementById(id);
+let rows = [], peserta = [], kol = {};
+const teks = v => String(v ?? '').trim();
+function hitung() {
+  const n = s => peserta.filter(r => teks(r[kol.status]) === s).length;
+  $('info').textContent = `${peserta.length} peserta: ${n('Lolos')} lolos, ${n('Tidak Lolos')} tidak lolos, ${n('')} belum diisi.`;
+}
+$('file').onchange = async e => {
+  const wb = XLSX.read(await e.target.files[0].arrayBuffer());
+  rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:''});
+  const judul = rows[0].map(teks);
+  const cari = (awal, buat) => {
+    let i = judul.findIndex(j => j.toLowerCase().startsWith(awal.toLowerCase()));
+    if (i < 0 && buat) { i = judul.push(awal) - 1; rows[0][i] = awal; }
+    return i;
+  };
+  kol = {nama:cari('Nama'), nrp:cari('NRP'), dep:cari('Departemen')};
+  if (kol.nama < 0 || kol.nrp < 0) return $('info').textContent = 'Kolom Nama atau NRP tidak ditemukan di baris pertama.';
+  kol.status = cari('Status', true); kol.kode = cari('Kode Wawancara', true);
+  peserta = rows.slice(1).filter(r => teks(r[kol.nrp]) && teks(r[kol.nama]));
+  $('isi').textContent = '';
+  for (const r of peserta) {
+    const tr = $('isi').insertRow();
+    tr.insertCell().textContent = r[kol.nrp]; tr.insertCell().textContent = r[kol.nama];
+    const s = document.createElement('select');
+    for (const v of ['', 'Lolos', 'Tidak Lolos']) s.add(new Option(v || 'Belum diisi', v));
+    s.value = r[kol.status] = ['Lolos','Tidak Lolos'].find(v => v.toLowerCase() === teks(r[kol.status]).toLowerCase()) || '';
+    s.onchange = () => { r[kol.status] = s.value; hitung(); };
+    const k = document.createElement('input');
+    k.value = teks(r[kol.kode]); k.oninput = () => r[kol.kode] = k.value;
+    tr.insertCell().append(s); tr.insertCell().append(k);
+  }
+  $('excel').disabled = $('json').disabled = false; hitung();
+};
+$('cari').oninput = () => {
+  for (const tr of $('isi').rows) tr.hidden = !(tr.cells[0].textContent + ' ' + tr.cells[1].textContent).toLowerCase().includes($('cari').value.toLowerCase());
+};
+$('excel').onclick = () => {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Peserta');
+  XLSX.writeFile(wb, 'pendaftar-terbaru.xlsx');
+};
+$('json').onclick = async () => {
+  const nrps = peserta.map(r => teks(r[kol.nrp]).toLowerCase());
+  const ganda = nrps.filter((n, i) => nrps.indexOf(n) !== i);
+  if (ganda.length) return $('info').textContent = 'NRP ganda, rapikan dulu di Excel: ' + ganda.join(', ');
+  $('json').disabled = true; $('info').textContent = 'Mengenkripsi, tunggu sebentar…';
+  const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hasil = {};
+  if ($('buka').checked) for (const r of peserta) {
+    const status = {'Lolos':'lolos', 'Tidak Lolos':'tidak'}[r[kol.status]] || 'belum';
+    const p = {nama:teks(r[kol.nama]), nrp:teks(r[kol.nrp]), departemen:teks(r[kol.dep]), status};
+    if (status === 'lolos') Object.assign(p, {kode:teks(r[kol.kode]), jadwal:teks($('jadwal').value), grup:teks($('grup').value)});
+    const [id, isi] = await kunciData(p.nrp, salt, p); hasil[id] = isi;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({buka:$('buka').checked, salt, peserta:hasil})], {type:'application/json'}));
+  a.download = 'data.json'; a.click();
+  hitung(); $('info').textContent += ' data.json sudah diunduh.'; $('json').disabled = false;
+};
+</script></body></html>

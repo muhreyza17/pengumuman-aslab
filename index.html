@@ -1,0 +1,31 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengumuman Seleksi Berkas Aslab Fisika Dasar 1</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div><h1>Pengumuman Seleksi Berkas<br>Asisten Laboratorium Fisika Dasar 1</h1>Institut Teknologi Sepuluh Nopember</div></header>
+<main><form id="f"><label for="nrp">NRP</label><input id="nrp" inputmode="numeric" required autocomplete="off">
+<button>Lihat hasil</button></form><div id="hasil" aria-live="polite"></div></main>
+<script src="kripto.js"></script><script>
+const $ = id => document.getElementById(id);
+function tulis(tag, teks, kelas) {
+  const e = document.createElement(tag); e.textContent = teks; if (kelas) e.className = kelas; $('hasil').append(e); return e;
+}
+$('f').onsubmit = async ev => {
+  ev.preventDefault(); $('hasil').textContent = 'Memeriksa…';
+  try {
+    const data = await (await fetch('data.json', {cache:'no-store'})).json();
+    const p = data.buka ? await bukaData($('nrp').value, data) : null;
+    $('hasil').textContent = '';
+    if (!data.buka) return tulis('p', 'Pengumuman belum dibuka.');
+    if (!p) return tulis('p', 'NRP tidak ditemukan. Periksa lagi angkanya.');
+    tulis('h2', p.nama); tulis('p', p.nrp + ', ' + p.departemen);
+    if (p.status === 'lolos') {
+      tulis('h3', 'Anda lolos seleksi berkas', 'lolos');
+      if (p.kode) { tulis('p', 'Kode wawancara:'); tulis('p', p.kode, 'kode'); }
+      if (p.jadwal) tulis('p', 'Jadwal wawancara: ' + p.jadwal);
+      if (/^https:\/\//.test(p.grup)) { const a = tulis('a', 'Gabung grup WhatsApp'); a.href = p.grup; }
+    } else if (p.status === 'tidak') {
+      tulis('h3', 'Anda belum lolos seleksi berkas', 'tidak');
+      tulis('p', 'Terima kasih sudah mendaftar. Tetap semangat dan terus berkembang.');
+    } else tulis('p', 'Hasil Anda belum tersedia.');
+  } catch { $('hasil').textContent = 'Data gagal dimuat. Coba muat ulang halaman.'; }
+};
+</script></body></html>
