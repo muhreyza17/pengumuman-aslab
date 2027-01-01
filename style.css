@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--bg:#eef2f7;--card:#fff;--ink:#14233a;--mut:#56657a;--line:#c9d3e0;--navy:#1e3a5f;--ok:#15803d;--no:#b91c1c}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1826;--card:#182436;--ink:#e8eef7;--mut:#a4b2c6;--line:#324258;--ok:#4ade80;--no:#f87171}}
+:root{color-scheme:light dark;--bg:#fce7f3;--card:#fff;--ink:#3b1630;--mut:#78566b;--line:#e7b8d0;--navy:#9d174d;--ok:#15803d;--no:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#21151d;--card:#30202b;--ink:#fce7f3;--mut:#d7b7ca;--line:#59384d;--navy:#9d174d;--ok:#4ade80;--no:#f87171}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
 header{background:var(--navy);color:#fff;padding:28px 20px}header>div,main{max-width:640px;margin:auto}h1{font-size:1.4rem;line-height:1.3;margin:0}
 main{padding:24px 20px}main.lebar{max-width:900px}
