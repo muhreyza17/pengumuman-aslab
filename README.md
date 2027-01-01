@@ -1,16 +1,15 @@
-# Pengumuman Seleksi Berkas
+# Pengumuman Seleksi Berkas — Lab Fisika Listrik dan Magnet ITS
 
-## Privasi peserta
-Repo dan situs GitHub Pages ini bersifat publik. `data.json` dapat diunduh siapa pun. Walaupun aplikasi mengenkripsi isi dengan NRP, NRP bukan kata sandi rahasia yang kuat: orang dapat mencoba NRP yang mungkin dan memeriksa hasilnya secara offline. Karena itu, jangan unggah data atau hasil seleksi peserta sungguhan. Gunakan data dummy saja sampai aplikasi dipindahkan ke layanan dengan autentikasi dan pemeriksaan akses di server.
+## Privasi dan waktu publikasi
+Repository dan situs GitHub Pages ini bersifat publik. Penghitung waktu pada halaman hanya membatasi tampilan; itu bukan kontrol akses. `data.json` masih dapat diunduh langsung setelah diunggah, dan enkripsi berbasis NRP tidak aman untuk menyimpan hasil peserta sungguhan karena NRP dapat ditebak dan dicoba secara offline. Jangan unggah data hasil seleksi sebelum waktu pengumuman. Untuk privasi yang kuat, gunakan layanan dengan autentikasi dan pemeriksaan akses di server.
 
-## Pasang
-1. Buat repository GitHub Public.
-2. Unggah semua file dari folder ini.
-3. Buka Settings > Pages > Deploy from a branch > `main`, folder `/(root)`, lalu Save.
-4. Tunggu sampai alamat situs muncul.
+## Pengaturan halaman
+Di `index.html`, objek `CONFIG` mengatur periode, waktu buka WIB, file data, panjang NRP, pesan peserta lolos, tautan grup, dan kontak panitia. Jadwal bawaan adalah 3 Januari 2027 pukul 19.00 WIB. Pastikan waktu dan kontak sudah benar sebelum membagikan tautan.
 
-## Uji dengan data dummy
-1. Buka `alamat-web/kelola.html` dan pilih file Excel dummy.
-2. Atur status dan kolom lain untuk pengujian.
-3. Klik Simpan Excel untuk menyimpan salinan lokal dan Buat data.json.
-4. Untuk uji tampilan saja, unggah `data.json` hasil dummy ke GitHub. Jangan gunakan data peserta sungguhan.
+## Mengelola data
+1. Buka `alamat-web/kelola.html` dan pilih file Excel pendaftar. File Excel dibaca di perangkat panitia saja; jangan unggah file Excel ke repository.
+2. Atur status dan kode wawancara. Klik **Simpan Excel** untuk menyimpan arsip lokal.
+3. Tepat saat pengumuman dibuka, centang **Buka pengumuman**, lalu klik **Buat data.json**.
+4. Unggah `data.json` yang baru ke repository untuk menggantikan file lama. Situs membaca hasil dari file tersebut.
+
+Halaman utama menunggu sampai waktu di `CONFIG.waktuBuka` sebelum mengizinkan pencarian, tetapi waktu di browser dapat diubah dan file publik dapat diambil langsung. Karena itu, jangan mengunggah file berisi hasil sebelum waktunya. Data saat ini adalah placeholder kosong.
